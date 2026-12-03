@@ -605,7 +605,7 @@ const isAllowedPoBrand = (brand) => {
   if (!normalized) return false;
 
   const aliases = {
-    "rough country": "rough country",
+    // "rough country": "rough country",
     "american expedition vehicles": "american expedition vehicles",
     aev: "american expedition vehicles",
     keyparts: "keyparts",
@@ -619,7 +619,7 @@ const isAllowedPoBrand = (brand) => {
 
   const canonical = aliases[normalized] || normalized;
   const allowed = new Set([
-    "rough country",
+    // "rough country",
     "american expedition vehicles",
     "keyparts",
     "metalcloak",
