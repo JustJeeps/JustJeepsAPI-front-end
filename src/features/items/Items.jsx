@@ -21,6 +21,7 @@ import { vendorLinks } from '../../constants/vendorLinks';
 import { JRP_EXPORT_COLUMNS, jrpExportFields } from './jrpExportFields';
 import { COMPETITOR_EXPORT_COLUMNS, competitorExportFields } from './competitorExportFields';
 import { storedProductUrl } from './competitorLink';
+import { attachCrossRefs, buildCroSkuVariants } from './crownCrossRef';
 import UsTariffBadge from '../../components/UsTariffBadge';
 import brands from './brands.generated';
 
@@ -166,8 +167,9 @@ export const Items = () => {
     }));
   };
 
+  // Crown rows also get the parts that replace them (REQ-165).
   const normalizedDataForTable = useMemo(
-    () => normalizeProductsForUi(data),
+    () => attachCrossRefs(normalizeProductsForUi(data)),
     [data]
   );
 
@@ -191,17 +193,6 @@ export const Items = () => {
   const replaceOeValue =
     matchedSkuProduct?.replace_oe ||
     (Array.isArray(data) && data.length === 1 ? data[0]?.replace_oe : null);
-
-  const buildCroSkuVariants = (replaceOe) => {
-    const base = (replaceOe ?? "").toString().trim();
-    if (!base) return [];
-    return [
-      `CRO-${base}`,
-      `CRO-J${base}`,
-      `CRO-J0${base}`,
-      `CRO-J00${base}`,
-    ];
-  };
 
   const fetchProductBySku = async (skuValue) => {
     const normalized = (skuValue ?? "").toString().trim();
@@ -1189,6 +1180,11 @@ const handleSetSkuStatusAcrossStoreViews = async (record, targetStatus) => {
             </Tag>
           ) : null}
           <UsTariffBadge part={record?.part} style={{ fontSize: 11 }} />
+          {record?.crossRefs?.length ? (
+            <span style={{ fontSize: "12px", fontWeight: 600 }}>
+              Cross ref: {record.crossRefs.join(", ")}
+            </span>
+          ) : null}
           {record?.replace_oe ? (
             (() => {
               const croVariants = buildCroSkuVariants(record.replace_oe);
