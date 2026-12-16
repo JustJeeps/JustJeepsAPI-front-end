@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
 	Alert,
 	Button,
@@ -37,6 +37,7 @@ import {
 import RequestComments from './RequestComments';
 import RequestActivityLog from './RequestActivityLog';
 import RequestAttachments from './RequestAttachments';
+import { shouldShowDrawerSpinner } from './drawerLoading';
 import RequestCommentGateModal from './RequestCommentGateModal';
 import RequestActionsMenu from './RequestActionsMenu';
 import RequestTrelloPanel from './RequestTrelloPanel';
@@ -107,6 +108,15 @@ const RequestDetailDrawer = ({ requestId, onClose, users, meta, canAssignAssigne
 		if (ok) setEditMode(false);
 	};
 
+	// Parents pass onClose as an inline arrow, so it changes on every parent
+	// render. Reading it from a ref keeps loadDetail (and the reset effect
+	// below) tied to requestId only: before, any parent reload (e.g. after an
+	// upload) reset the drawer and wiped the comment being typed (REQ-177).
+	const onCloseRef = useRef(onClose);
+	useEffect(() => {
+		onCloseRef.current = onClose;
+	}, [onClose]);
+
 	const loadDetail = useCallback(async () => {
 		if (!requestId) return;
 		setLoading(true);
@@ -114,11 +124,11 @@ const RequestDetailDrawer = ({ requestId, onClose, users, meta, canAssignAssigne
 			setDetail(await fetchRequestDetail(requestId));
 		} catch (error) {
 			message.error(apiErrorMessage(error, 'Failed to load request'));
-			onClose();
+			onCloseRef.current();
 		} finally {
 			setLoading(false);
 		}
-	}, [requestId, onClose]);
+	}, [requestId]);
 
 	useEffect(() => {
 		setDetail(null);
@@ -211,9 +221,9 @@ const RequestDetailDrawer = ({ requestId, onClose, users, meta, canAssignAssigne
 				</Space>
 			) : 'Request'}
 		>
-			{loading && <div className="requests-drawer__loading"><Spin size="large" /></div>}
+			{shouldShowDrawerSpinner({ loading, detail }) && <div className="requests-drawer__loading"><Spin size="large" /></div>}
 
-			{!loading && detail && (
+			{detail && (
 				<div className="requests-drawer">
 					<div className="requests-drawer__controls">
 						<div className="requests-drawer__controls-grid">
