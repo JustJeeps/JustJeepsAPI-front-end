@@ -52,6 +52,7 @@ import {
 } from "@ant-design/icons";
 import { useAuth } from "../../context/AuthContext";
 import { USD_TO_CAD_RATE } from '../../constants/exchangeRate';
+import { normalizeBrandName, hasStarExcludedItem } from './starRules';
 
 
 const OrderTable = () => {
@@ -411,12 +412,10 @@ const isWinningOrder = (order, minMargin = 18) => {
   return items.every((item) => isWinningItem(item, currency, minMargin));
 };
 
-const normalizeBrandName = (brand) =>
-  String(brand || "")
-    .toLowerCase()
-    .replace(/\(.*?\)/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+// Gold star: winning order that has no item from a star-excluded brand
+// (Rough Country, REQ-200). Drives STARRED PO, STARRED READY, NOT SET NO STAR
+// and the star icon in the PO column, so all four stay in agreement.
+const isStarredOrder = (order) => !hasStarExcludedItem(order) && isWinningOrder(order, 18);
 
 const ANTHONY_STOCK_CHECK_SEARCHABLE_SKUS = new Set([
   "0482-710",
@@ -1108,20 +1107,20 @@ Thank you!
         ordersData = ordersData.filter((order) => {
           const po = (order?.custom_po_number || '').trim().toLowerCase();
           const isNotSet = po === 'not set';
-          return isNotSet && isWinningOrder(order, 18);
+          return isNotSet && isStarredOrder(order);
         });
       } else if (currentFilters.starStatus === 'starred_ready') {
         ordersData = ordersData.filter((order) => {
           const po = (order?.custom_po_number || '').trim().toLowerCase();
           const isNotSet = po === 'not set';
-          const hasStar = po.includes('not set') && isWinningOrder(order, 18);
+          const hasStar = po.includes('not set') && isStarredOrder(order);
           return isNotSet && hasStar && !hasFraudWarning(order) && !hasRegionWarning(order);
         });
       } else if (currentFilters.starStatus === 'not_set_no_star') {
         ordersData = ordersData.filter((order) => {
           const po = (order?.custom_po_number || '').trim().toLowerCase();
           const isNotSet = po === 'not set';
-          return isNotSet && !isWinningOrder(order, 18);
+          return isNotSet && !isStarredOrder(order);
         });
       } else if (currentFilters.starStatus === 'po_orders') {
         ordersData = ordersData.filter((order) => {
@@ -1996,7 +1995,7 @@ Thank you!
         const isExactlyNotSet = normalized === "not set";
         const isMissing = !normalized || normalized === "not set";
         const hasNotSet = normalized.includes("not set");
-        const showWinner = hasNotSet && isWinningOrder(record, 18);
+        const showWinner = hasNotSet && isStarredOrder(record);
         const missingPoLabel = incrementId.startsWith("1000") && isExactlyNotSet
           ? "NOT SET - Sales Team"
           : "NOT SET";
