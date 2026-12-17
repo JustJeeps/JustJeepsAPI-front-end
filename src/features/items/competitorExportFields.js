@@ -7,6 +7,7 @@ const COMPETITOR_EXPORTS = [
   { name: 'Niagara Jeeps', key: 'niagara' },
   { name: 'MyTruckPoint', key: 'mytruckpoint' },
   { name: 'Off-Road.ca', key: 'offroad' },
+  { name: 'Truck Part Superstore', key: 'tps' },
 ];
 
 export const COMPETITOR_EXPORT_COLUMNS = COMPETITOR_EXPORTS.flatMap(({ name, key }) => [
