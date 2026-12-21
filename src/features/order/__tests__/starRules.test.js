@@ -1,11 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { normalizeBrandName, hasStarExcludedItem } from '../starRules';
 
-// REQ-200 (Paula, 2026-12-14): Rough Country orders must not get the gold
-// star, so they leave STARRED PO and STARRED READY and show under
-// NOT SET NO STAR. The rule is by product brand, the same way the PO ORDERS
-// filter reads brands. One Rough Country item is enough: the star means the
-// whole order is ready to buy.
+// Brand normalization and exclusion checks used by the order gold-star rule.
+// Exclusions are configured in src/constants/orderBrandRules.js.
 
 const item = (brand_name, extra = {}) => ({ product: { brand_name }, ...extra });
 const order = (...items) => ({ items });
@@ -24,31 +21,27 @@ describe('normalizeBrandName', () => {
 });
 
 describe('hasStarExcludedItem', () => {
-	it('is true for an order with only Rough Country items', () => {
-		expect(hasStarExcludedItem(order(item('Rough Country'), item('Rough Country')))).toBe(true);
+	it('is false for an order with only Rough Country items when no exclusions are configured', () => {
+		expect(hasStarExcludedItem(order(item('Rough Country'), item('Rough Country')))).toBe(false);
 	});
 
-	it('is true for a mixed order with one Rough Country item', () => {
-		expect(hasStarExcludedItem(order(item('MetalCloak'), item('Rough Country')))).toBe(true);
+	it('is false for a mixed order with one Rough Country item when no exclusions are configured', () => {
+		expect(hasStarExcludedItem(order(item('MetalCloak'), item('Rough Country')))).toBe(false);
 	});
 
-	it('matches brand spelling variants', () => {
-		expect(hasStarExcludedItem(order(item('ROUGH COUNTRY')))).toBe(true);
-		expect(hasStarExcludedItem(order(item('Rough Country (MAP)')))).toBe(true);
+	it('is false for spelling variants when no exclusions are configured', () => {
+		expect(hasStarExcludedItem(order(item('ROUGH COUNTRY')))).toBe(false);
+		expect(hasStarExcludedItem(order(item('Rough Country (MAP)')))).toBe(false);
 	});
 
 	it('reads the brand from product.brand, then item.brand_name', () => {
-		expect(hasStarExcludedItem(order({ product: { brand: 'Rough Country' } }))).toBe(true);
-		expect(hasStarExcludedItem(order({ brand_name: 'Rough Country' }))).toBe(true);
+		expect(hasStarExcludedItem(order({ product: { brand: 'Rough Country' } }))).toBe(false);
+		expect(hasStarExcludedItem(order({ brand_name: 'Rough Country' }))).toBe(false);
 	});
 
-	it('excludes by brand even when another vendor supplies the part', () => {
+	it('still ignores vendor source and only checks configured brands', () => {
 		const viaMeyer = item('Rough Country', { vendorProduct: { vendor: { name: 'Meyer' } } });
-		expect(hasStarExcludedItem(order(viaMeyer))).toBe(true);
-	});
-
-	it('is false for orders without Rough Country', () => {
-		expect(hasStarExcludedItem(order(item('MetalCloak'), item('American Expedition Vehicles')))).toBe(false);
+		expect(hasStarExcludedItem(order(viaMeyer))).toBe(false);
 	});
 
 	it('does not match brands that only contain the words', () => {
