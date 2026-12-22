@@ -8,6 +8,9 @@ const COMPETITOR_EXPORTS = [
   { name: 'MyTruckPoint', key: 'mytruckpoint' },
   { name: 'Off-Road.ca', key: 'offroad' },
   { name: 'Truck Part Superstore', key: 'tps' },
+  { name: 'Four Wheel Freedom', key: 'fwf' },
+  { name: 'Big Country Customs', key: 'bcc' },
+  { name: 'West Coast Off Roaders', key: 'wco' },
 ];
 
 export const COMPETITOR_EXPORT_COLUMNS = COMPETITOR_EXPORTS.flatMap(({ name, key }) => [
