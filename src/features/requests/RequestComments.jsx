@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Avatar, Button, Empty, Input, Typography } from 'antd';
+import CommentBody from './CommentBody';
 import { relativeTime, userInitials, userLabel } from './requestsConstants';
 
 const { Text } = Typography;
@@ -31,7 +32,7 @@ const RequestComments = ({ comments = [], onSubmit, submitting }) => {
 							<Text strong>{userLabel(comment.author)}</Text>
 							<Text type="secondary">{relativeTime(comment.createdAt)}</Text>
 						</div>
-						<Text className="requests-comments__body">{comment.body}</Text>
+						<CommentBody body={comment.body} />
 					</div>
 				</div>
 			))}

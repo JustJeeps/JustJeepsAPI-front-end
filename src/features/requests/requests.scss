@@ -309,8 +309,33 @@
 		margin-bottom: 2px;
 	}
 
+	// Comment text: paragraphs, lists and links. Long words and URLs wrap
+	// instead of stretching the drawer.
 	&__body {
-		white-space: pre-line;
+		line-height: 1.55;
+		overflow-wrap: anywhere;
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	&__paragraph {
+		margin: 0 0 8px;
+
+		&--label {
+			font-weight: 600;
+			margin-bottom: 4px;
+		}
+	}
+
+	&__list {
+		margin: 0 0 8px;
+		padding-left: 20px;
+
+		li {
+			margin-bottom: 3px;
+		}
 	}
 
 	&__composer {
