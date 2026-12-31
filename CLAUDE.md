@@ -21,7 +21,7 @@ npm run preview      # Preview production build
 - **Build**: Vite with React plugin
 - **UI Libraries**: Ant Design (primary), MUI (legacy pages), Bootstrap (navbar/layout)
 - **Drag and drop**: @atlaskit/pragmatic-drag-and-drop (+auto-scroll) on the requests board
-- **Routing**: React Router v6
+- **Routing**: React Router v7
 - **HTTP**: Axios (global instance; wrappers in `src/utils/api.js`)
 - **Styling**: SCSS + Bootstrap
 - **Charts**: Recharts

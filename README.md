@@ -9,7 +9,7 @@ React SPA for the JustJeeps order management system.
 - **UI**: Ant Design (primary), MUI (legacy pages), Bootstrap (navbar/layout)
 - **Drag and drop**: @atlaskit/pragmatic-drag-and-drop (requests board)
 - **HTTP**: Axios
-- **Routing**: React Router v6
+- **Routing**: React Router v7
 
 ## Quick Start
 
